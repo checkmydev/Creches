@@ -43,7 +43,7 @@ body.list-only #map{display:none}
 .ctrl-btn:hover{background:#f0f0f0}
 .ctrl-btn.active{background:#2980b9;color:white;border-color:#1a6a9a}
 
-#action-row{padding:5px 14px;display:flex;gap:6px;border-bottom:1px solid #e0e0e0;background:#f8f8f8;flex-shrink:0}
+#action-row{padding:5px 14px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #e0e0e0;background:#f8f8f8;flex-shrink:0}
 .act-btn{padding:4px 10px;border:1px solid #ccc;border-radius:5px;font-size:10.5px;background:white;cursor:pointer;color:#444;white-space:nowrap}
 .act-btn:hover{background:#f0f0f0}
 .act-btn.primary{background:#2980b9;color:white;border-color:#1a6a9a}
@@ -118,6 +118,89 @@ body.list-only #map{display:none}
 .cmp-unk{color:#999;font-style:italic}
 .cmp-foot{font-size:10.5px;color:#777;margin-top:10px;line-height:1.55;max-width:900px}
 
+/* ── Liste d'attente (appels) ───────────────────────────── */
+#wait{position:fixed;inset:0;background:#f8f9fa;z-index:1100;display:none;flex-direction:column}
+#wait.open{display:flex}
+#wait-header{padding:10px 16px;background:#1a3a52;color:white;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#wait-header h2{font-size:16px;font-weight:600}
+#wait-count{font-size:12.5px;opacity:.85;flex:1}
+#wait-header button{border:none;color:white;font-size:14px;cursor:pointer;border-radius:6px;padding:7px 13px;background:rgba(255,255,255,.14)}
+#wait-header button:hover{background:rgba(255,255,255,.28)}
+#wait-body{flex:1;overflow:auto;padding:12px 16px 40px;-webkit-overflow-scrolling:touch}
+#wait-table{border-collapse:separate;border-spacing:0;width:100%;background:white;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#wait-table th{position:sticky;top:-12px;background:#1d4060;color:white;font-size:12px;text-align:left;padding:8px 10px;z-index:2}
+#wait-table td{padding:10px;border-bottom:1px solid #e3e7ea;vertical-align:top;line-height:1.45}
+#wait-table tr.called td{background:#f0faf4}
+#wait-table tr.moved td{background:#f3f4f6}
+.w-name{font-weight:700;font-size:14px;color:#1a3a52}
+.w-sub{font-size:12px;color:#5b6670}
+.w-sub a{color:#1f5f8f}
+.w-dist{white-space:nowrap;font-weight:600;color:#1e40af}
+.w-call{display:block;background:#1e8449;color:white;text-decoration:none;font-weight:600;font-size:14px;border-radius:8px;padding:9px 12px;text-align:center;white-space:nowrap;margin-bottom:5px}
+.w-call:hover{background:#176b3a}
+.w-call.alt{background:white;color:#176b3a;border:1px solid #1e8449;padding:6px 10px;font-size:13px}
+.w-status{width:100%;padding:7px 6px;border:1px solid #b8c0c7;border-radius:6px;font-size:13px;background:white}
+.w-called{display:flex;align-items:center;gap:7px;margin-top:8px;cursor:pointer;white-space:nowrap}
+.w-called input{width:19px;height:19px;cursor:pointer}
+.w-note{display:block;width:100%;height:110px;padding:7px;border:1px solid #b8c0c7;border-radius:6px;font:13px/1.45 'Segoe UI',sans-serif;resize:vertical}
+.w-add{margin-top:5px;padding:6px 11px;border:1px solid #2980b9;border-radius:6px;background:white;color:#1f5f8f;font-size:12.5px;cursor:pointer}
+.w-add:hover{background:#e8f4fd}
+.w-print{display:none}
+#wait-full{font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer}
+@media screen and (min-width:901px){
+  #wait-table .c-dist{width:85px} #wait-table .c-tel{width:180px} #wait-table .c-stat{width:165px} #wait-table .c-note{width:45%}
+}
+
+@media screen and (max-width:900px){
+  #wait-header{padding:8px 10px;gap:7px}
+  #wait-header h2{font-size:15px}
+  #wait-header h2{flex:1;min-width:0}
+  #wait-header button{padding:7px 10px}
+  #wait-sync{order:1}
+  #wait-full{order:2}
+  #wait-count{order:3;flex-basis:100%}
+  #wait-body{padding:8px 8px 40px}
+  #wait-table,#wait-table tbody{display:block}
+  #wait-table{background:none;box-shadow:none}
+  #wait-table thead{display:none}
+  #wait-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;background:white;border:1px solid #cfd6dc;border-radius:8px;margin-bottom:10px;overflow:hidden}
+  #wait-table td{border:none;padding:8px 10px}
+  #wait-table td.c-name{order:-1}
+  #wait-table td.c-dist{text-align:right;white-space:nowrap}
+  #wait-table td.c-tel,#wait-table td.c-stat,#wait-table td.c-note{grid-column:1/-1;border-top:1px solid #edf0f2}
+  #wait-table td.c-stat{display:flex;align-items:center;gap:14px}
+  .w-called{margin-top:0}
+  .w-call{font-size:17px;padding:12px}
+  .w-call.alt{font-size:15px;padding:9px}
+  .w-status,.w-note{font-size:16px}   /* < 16px : iOS zoome sur le champ */
+  .w-note{height:130px}
+  .w-add{font-size:14px;padding:9px 13px}
+}
+
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body.wait-open{display:block;height:auto;overflow:visible;background:white}
+  body.wait-open>*:not(#wait){display:none!important}
+  #wait.open{display:block;position:static;background:white}
+  #wait-header{background:none;color:black;padding:0 0 6px}
+  #wait-header button,#wait-sync,#wait-full,.w-screen{display:none!important}
+  #wait-body{overflow:visible;padding:0}
+  #wait-table{box-shadow:none;border-collapse:collapse;font-size:8.5pt;table-layout:fixed}
+  #wait-table thead{display:table-header-group}
+  #wait-table th{position:static;background:none;color:black;font-size:8.5pt;border:1px solid #777;padding:3px 5px}
+  #wait-table td,#wait-table tr.called td,#wait-table tr.moved td{background:none;border:1px solid #999;padding:4px 5px;line-height:1.3}
+  #wait-table tr{break-inside:avoid}
+  .w-name{font-size:9.5pt;color:black}
+  .w-sub,.w-dist,.w-sub a{font-size:8pt;color:black;text-decoration:none}
+  .w-call,.w-call.alt{background:none;border:none;color:black;padding:0;text-align:left;font-size:10pt;margin:0}
+  .w-call.alt{font-size:8.5pt}
+  .w-print{display:block}
+  .w-note-print{white-space:pre-line;overflow-wrap:anywhere;font-size:7.5pt}
+  #wait-table th.w-print,#wait-table td.w-print{display:table-cell}
+  #wait-table .c-dist{width:6%} #wait-table .c-name{width:21%} #wait-table .c-tel{width:12%}
+  #wait-table .c-stat{width:9%} #wait-table .c-note{width:29%} #wait-table .c-hand{width:23%}
+}
+
 /* ── Mobile responsive ──────────────────────────────────── */
 #mobile-tabs{display:none}
 #mobile-spacer{display:none}
@@ -190,8 +273,9 @@ body.list-only #map{display:none}
   </div>
   <div id="action-row">
     <button class="act-btn primary" onclick="openCompare()" title="Comparer les offres sur le prix, les fermetures, les horaires…">⚖ Comparatif</button>
+    <button class="act-btn primary" onclick="openWait()" title="Tableau des crèches en liste d'attente : appeler, noter, imprimer">📞 Liste d'attente</button>
     <button class="act-btn" onclick="exportCSV()" title="Export CSV pour dashboard.py">📥 Export CSV</button>
-    <span id="sync-status" style="font-size:10px;margin-left:auto;padding:3px 6px;color:#95a5a6;white-space:nowrap">⚙ À configurer</span>
+    <span id="sync-status" class="sync-status" style="font-size:10px;margin-left:auto;padding:3px 6px;color:#95a5a6;white-space:nowrap">⚙ À configurer</span>
   </div>
   <div id="filter-panel">
     <div class="fp-row">
@@ -259,6 +343,10 @@ body.list-only #map{display:none}
     <span class="tab-icon">⚖</span>
     <span>Comparer</span>
   </button>
+  <button class="tab-btn" id="tab-wait" onclick="openWait()">
+    <span class="tab-icon">📞</span>
+    <span>Attente</span>
+  </button>
 </nav>
 
 <div id="compare">
@@ -275,6 +363,18 @@ body.list-only #map{display:none}
     </label>
   </div>
   <div id="cmp-body"></div>
+</div>
+
+<div id="wait">
+  <div id="wait-header">
+    <h2>Crèches en liste d'attente</h2>
+    <span id="wait-count"></span>
+    <span id="wait-sync" class="sync-status" style="font-size:12px"></span>
+    <label id="wait-full" title="Sinon, seuls les 3 derniers commentaires de chaque crèche sont imprimés"><input type="checkbox" onchange="syncWait()"> Imprimer tous les commentaires</label>
+    <button onclick="window.print()">🖨 Imprimer</button>
+    <button onclick="closeWait()" title="Fermer" aria-label="Fermer">✕</button>
+  </div>
+  <div id="wait-body"></div>
 </div>
 
 <script>
@@ -382,7 +482,7 @@ const CRECHES = [
   {nom:'Aurélie Volckaerts (accueillante)',adresse:'Clos des Poplins 11',cp:'1332',commune:'Genval',lat:50.7169,lon:4.4974,email:'',site:'',tel:''},
   {nom:'La Colinette',adresse:'Clos René Vanhacter 14',cp:'1380',commune:'Lasne',lat:50.684,lon:4.471,email:'lacolinette.cpas@publilink.be',site:'',tel:''},
   {nom:'La Récré',adresse:'Route de Genval 33',cp:'1380',commune:'Lasne',lat:50.7053793,lon:4.4727824,email:'larecre.cpas@lasne.be',site:'',tel:''},
-  {nom:'Les Petits Tambours',adresse:'Chaussée de Louvain 563 B',cp:'1380',commune:'Lasne',lat:50.706018,lon:4.4343849,email:'direction@lespetitstambours.be',site:'',tel:''},
+  {nom:'Les Petits Tambours',adresse:'Chaussée de Louvain 563 B',cp:'1380',commune:'Lasne',lat:50.706018,lon:4.4343849,email:'direction@lespetitstambours.be',site:'',tel:'02/385.49.70'},
   {nom:'Maison d\'Enfants Montessori Kids',adresse:'Route de Renipont 4',cp:'1380',commune:'Lasne',lat:50.7009144,lon:4.4803078,email:'info@maisondenfantsmontessori.be',site:'',tel:''},
   {nom:'Petit à Petit',adresse:'Chemin du Gros Tienne 102',cp:'1380',commune:'Lasne',lat:50.7193025,lon:4.4776257,email:'carolinepapasbl@gmail.com',site:'',tel:''},
   {nom:'V.N.A. du service SAE de l\'I.S.B.W. (accueillante)',adresse:'Rue du Petit Champ',cp:'1380',commune:'Lasne',lat:50.6772841,lon:4.4805466,email:'',site:'',tel:''},
@@ -467,6 +567,8 @@ const db = (SUPABASE_URL !== 'VOTRE_URL_ICI') ? createClient(SUPABASE_URL, SUPAB
 // ── Suivi state ───────────────────────────────────────────
 let suivi = {};           // { nom: { statut, tel, note, date_envoi } }
 let _saveTimers = {};     // debounce par crèche
+const _dirty = new Set(); // crèches modifiées ici et pas encore enregistrées : ne pas les écraser avec la base
+let suiviLoaded = false, suiviFailed = false;
 
 function getCState(nom){
   return suivi[nom] || {statut:'', tel:false, note:'', date_envoi:''};
@@ -475,23 +577,29 @@ function getCState(nom){
 function setCState(nom, patch){
   suivi[nom] = {...getCState(nom), ...patch};
   if(!db){ showToast('⚠ Supabase non configuré (voir CONFIGURATION dans le code)'); return; }
+  _dirty.add(nom);
   setSyncStatus('saving');
   clearTimeout(_saveTimers[nom]);
   _saveTimers[nom] = setTimeout(()=>persistRow(nom), 800);
 }
 
+// Enregistre tout de suite ce qui est en attente (page masquée par un appel, réseau revenu…)
+function flushSaves(){
+  return Promise.all([..._dirty].map(persistRow));
+}
+
 async function persistRow(nom){
+  clearTimeout(_saveTimers[nom]);
   const s = suivi[nom];
   const row = {nom, statut:s.statut||'', tel:s.tel||false, note:s.note||''};
   if(s.date_envoi) row.date_envoi = s.date_envoi;
   const { error } = await db.from('suivi_creches').upsert(row, {onConflict:'nom'});
-  setSyncStatus(error ? 'error' : 'ok');
+  if(!error && suivi[nom]===s) _dirty.delete(nom);   // sinon : modifié entre-temps, une autre sauvegarde suit
+  setSyncStatus(error ? 'error' : _dirty.size ? 'saving' : 'ok');
   if(error) showToast('⚠ Erreur sauvegarde : '+error.message);
 }
 
 function setSyncStatus(state){
-  const el = document.getElementById('sync-status');
-  if(!el) return;
   const cfg = {
     ok:      {icon:'🟢', text:'Sync',         color:'#2ecc71'},
     saving:  {icon:'⏳', text:'Sauvegarde…', color:'#f39c12'},
@@ -500,8 +608,10 @@ function setSyncStatus(state){
     setup:   {icon:'⚙',  text:'À configurer', color:'#95a5a6'},
   };
   const c = cfg[state] || cfg.ok;
-  el.textContent = c.icon + ' ' + c.text;
-  el.style.color = c.color;
+  document.querySelectorAll('.sync-status').forEach(el=>{
+    el.textContent = c.icon + ' ' + c.text;
+    el.style.color = c.color;
+  });
 }
 
 function showToast(msg, duration=4500){
@@ -515,10 +625,13 @@ function showToast(msg, duration=4500){
 async function loadSuivi(){
   if(!db){ setSyncStatus('setup'); return false; }
   const {data, error} = await db.from('suivi_creches').select('nom,statut,tel,note,date_envoi');
-  if(error){ setSyncStatus('error'); showToast('⚠ Connexion Supabase impossible : '+error.message); return false; }
+  if(error){ suiviFailed = true; setSyncStatus('error'); showToast('⚠ Connexion Supabase impossible : '+error.message); return false; }
+  const local = suivi;
   suivi = {};
-  for(const r of data) suivi[r.nom] = {statut:r.statut||'', tel:r.tel||false, note:r.note||'', date_envoi:r.date_envoi||''};
-  setSyncStatus('ok');
+  for(const nom of _dirty) suivi[nom] = local[nom];
+  for(const r of data) if(!_dirty.has(r.nom)) suivi[r.nom] = {statut:r.statut||'', tel:r.tel||false, note:r.note||'', date_envoi:r.date_envoi||''};
+  suiviLoaded = true;
+  setSyncStatus(_dirty.size ? 'saving' : 'ok');
   return true;
 }
 
@@ -527,7 +640,7 @@ function subscribeRealtime(){
   db.channel('suivi_live')
     .on('postgres_changes', {event:'*', schema:'public', table:'suivi_creches'}, payload=>{
       const r = payload.new;
-      if(!r || !r.nom) return;
+      if(!r || !r.nom || _dirty.has(r.nom)) return;
       suivi[r.nom] = {statut:r.statut||'', tel:r.tel||false, note:r.note||'', date_envoi:r.date_envoi||''};
       const i = CRECHES.findIndex(c=>c.nom===r.nom);
       if(i>=0){
@@ -536,6 +649,7 @@ function subscribeRealtime(){
       }
       renderList();
       updateStatusSummary();
+      syncWait(r.nom);
     })
     .subscribe(status=>{
       if(status==='SUBSCRIBED') setSyncStatus('ok');
@@ -767,6 +881,7 @@ async function fetchRoutes(){
   }
   document.getElementById('loading').style.display = 'none';
   renderList();
+  renderWait();
 }
 
 // ── Filters ──────────────────────────────────────────────
@@ -844,6 +959,8 @@ function switchTab(tab, pushState=true){
 window.addEventListener('popstate', ()=>{
   if(skipPop){ skipPop = false; return; }
   if(compareOpen){ closeCompare(true); return; }
+  if(waitOpen){ closeWait(true); return; }
+  if(location.hash==='#attente'){ openWait(false); return; }
   if(document.body.classList.contains('show-map')) switchTab('list', false);
 });
 
@@ -1226,6 +1343,184 @@ function renderCompare(){
     </p>`;
 }
 
+// ── Liste d'attente : tableau d'appels ────────────────────
+let waitOpen = false;
+const waitKeep = new Set();   // crèches dont le statut vient de changer : la ligne reste visible jusqu'à la fermeture
+
+function openWait(pushState=true){
+  if(waitOpen) return;
+  waitOpen = true;
+  waitKeep.clear();
+  document.body.classList.add('wait-open');
+  document.getElementById('wait').classList.add('open');
+  renderWait();
+  if(pushState) history.pushState({wait:true}, '', '#attente');
+  refreshSuivi();
+}
+
+function closeWait(fromPop=false){
+  if(!waitOpen) return;
+  waitOpen = false;
+  document.body.classList.remove('wait-open');
+  document.getElementById('wait').classList.remove('open');
+  flushSaves();
+  refreshAll();
+  if(!fromPop){ skipPop = true; history.back(); }
+}
+
+// Relit la base (modifs faites sur l'autre appareil pendant que celui-ci était en veille)
+async function refreshSuivi(){
+  if(!suiviLoaded) return;
+  await flushSaves();
+  if(!await loadSuivi()) return;
+  refreshAll();
+  syncWait();
+}
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='hidden') flushSaves();
+  else refreshSuivi();
+});
+window.addEventListener('online', refreshSuivi);
+
+// Distance par la route, sinon à vol d'oiseau
+function waitDist(c){
+  if(c.routeDist!=null) return c.routeDist;
+  return map.distance([REF.lat, REF.lon], [c.lat, c.lon]);
+}
+const telDigits = t => t.replace(/[^\d+]/g,'');
+
+// Autres numéros cités dans les commentaires (ex. « 0473/98 06 84 », « 02/385.49.70 »)
+function telsInNote(c, note){
+  const found = note.match(/(?<!\d)0\d{1,3}[\/ ]\d{2,3}(?:[. ]\d{2}){2}(?!\d)|(?<!\d)04\d{8}(?!\d)/g) || [];
+  const seen = new Set([telDigits(c.tel)]);
+  return found.filter(t=>{ const d = telDigits(t); return !seen.has(d) && seen.add(d); });
+}
+
+function waitTelHtml(c){
+  const call = (t, cls='') => `<a class="w-call ${cls}" href="tel:${telDigits(t)}" aria-label="Appeler ${escHtml(c.nom)} au ${t}"><span class="w-screen">📞 </span>${t}</a>`;
+  const autres = telsInNote(c, getCState(c.nom).note||'');
+  return (c.tel ? call(c.tel) : '<div class="w-sub">Pas de numéro connu</div>')
+    + (autres.length ? '<div class="w-sub">Cité en commentaire :</div>'+autres.map(t=>call(t,'alt')).join('') : '');
+}
+
+// Version papier courte : les 3 dernières entrées datées, sans les rappels de tarif (voir Comparatif)
+function lastNotes(note){
+  const e = note.trim().split(/\n(?=\[\d)/).filter(x=>!/^\[[^\]]*\] (TARIF|Subventionnée ONE)/.test(x));
+  return (e.length>3 ? '…\n' : '') + e.slice(-3).join('\n');
+}
+
+let waitStale = false;
+function renderWait(){
+  if(!waitOpen) return;
+  const body = document.getElementById('wait-body');
+  // Ne pas reconstruire le tableau pendant une saisie
+  if(body.contains(document.activeElement) && document.activeElement.matches('textarea,select')){ waitStale = true; return; }
+  waitStale = false;
+  const items = CRECHES.map((c,i)=>({c,i}))
+    .filter(({c})=>getCState(c.nom).statut==='liste_attente' || waitKeep.has(c.nom))
+    .sort((a,b)=>waitDist(a.c)-waitDist(b.c));
+
+  if(!items.length){
+    body.innerHTML = `<p style="padding:30px;text-align:center;color:#666">${suiviLoaded ? 'Aucune crèche en liste d\'attente.' : suiviFailed ? 'Suivi inaccessible : vérifiez la connexion puis rechargez la page.' : 'Chargement du suivi…'}</p>`;
+    updateWaitCount();
+    return;
+  }
+
+  body.innerHTML = `<table id="wait-table">
+    <thead><tr><th class="c-dist">Distance</th><th class="c-name">Crèche</th><th class="c-tel">Téléphone</th><th class="c-stat">Statut</th><th class="c-note">Commentaires</th><th class="c-hand w-print">Notes de l'appel</th></tr></thead>
+    <tbody>${items.map(({c,i})=>{
+      const addr = [c.adresse, `${c.cp} ${c.commune}`].filter(Boolean).join(', ');
+      const site = c.site && (/^https?:/.test(c.site) ? c.site : 'https://'+c.site);
+      const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.nom+' '+addr)}`;
+      const km   = (waitDist(c)/1000).toFixed(1).replace('.',',')+' km';
+      return `<tr data-i="${i}">
+        <td class="c-dist"><span class="w-dist">${km}</span><div class="w-sub">${c.routeTime!=null ? fmtTime(c.routeTime) : 'vol d\'oiseau'}</div></td>
+        <td class="c-name"><div class="w-name">${escHtml(c.nom)}</div>
+          <div class="w-sub"><a href="${maps}" target="_blank" rel="noopener">${escHtml(addr)}</a></div>
+          <div class="w-sub">${detectType(c.nom)}${site ? `<span class="w-screen"> · <a href="${escHtml(site)}" target="_blank" rel="noopener">Site web</a></span>` : ''}</div>
+          ${c.email ? `<div class="w-sub" style="overflow-wrap:anywhere"><a href="mailto:${escHtml(c.email)}">${escHtml(c.email)}</a></div>` : ''}</td>
+        <td class="c-tel"></td>
+        <td class="c-stat">
+          <select class="w-status w-screen" aria-label="Statut" onchange="waitStatut(${i},this.value)">${Object.entries(STATUTS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select>
+          <span class="w-print w-status-print"></span>
+          <label class="w-called"><input type="checkbox" onchange="waitTel(${i},this.checked)"> Appelée</label></td>
+        <td class="c-note">
+          <textarea class="w-note w-screen" aria-label="Commentaires" placeholder="Infos reçues par téléphone…" oninput="waitNote(${i},this.value)"></textarea>
+          <button class="w-add w-screen" onclick="waitAddCall(${i},this)">+ Noter l'appel du jour</button>
+          <div class="w-print w-note-print"></div></td>
+        <td class="c-hand w-print"></td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+  syncWait();
+  // Les infos les plus récentes sont en bas des commentaires
+  body.querySelectorAll('.w-note').forEach(t=>{ t.scrollTop = t.scrollHeight; });
+}
+
+// Met les lignes à jour sur place (sans perdre le curseur) ; sans argument : toutes
+function syncWait(nom){
+  if(!waitOpen) return;
+  const rows = [...document.querySelectorAll('#wait-table tbody tr')];
+  const shown = new Set(rows.map(tr=>CRECHES[tr.dataset.i].nom));
+  if(CRECHES.some(c=>!shown.has(c.nom) && getCState(c.nom).statut==='liste_attente')){
+    renderWait();
+    if(!waitStale) return;
+  }
+  const full = document.querySelector('#wait-full input').checked;
+  rows.forEach(tr=>{
+    const c = CRECHES[tr.dataset.i];
+    if(nom && c.nom!==nom) return;
+    const s = getCState(c.nom), note = s.note||'';
+    if(s.statut!=='liste_attente') waitKeep.add(c.nom);
+    tr.classList.toggle('called', !!s.tel);
+    tr.classList.toggle('moved', s.statut!=='liste_attente');
+    tr.querySelector('.w-status').value = s.statut||'';
+    tr.querySelector('.w-status-print').textContent = STATUTS[s.statut||''].label;
+    tr.querySelector('.w-called input').checked = !!s.tel;
+    const t = tr.querySelector('.w-note');
+    if(t.value!==note){
+      const pos = t.selectionStart;
+      t.value = note;
+      if(t===document.activeElement) t.setSelectionRange(pos, pos);
+    }
+    tr.querySelector('.w-note-print').textContent = full ? note.trim() : lastNotes(note);
+    const tel = waitTelHtml(c), cell = tr.querySelector('.c-tel');
+    if(cell._html!==tel) cell.innerHTML = cell._html = tel;
+  });
+  updateWaitCount();
+}
+
+function updateWaitCount(){
+  const noms = CRECHES.filter(c=>getCState(c.nom).statut==='liste_attente').map(c=>c.nom);
+  const n = noms.filter(x=>getCState(x).tel).length;
+  document.getElementById('wait-count').textContent = suiviLoaded
+    ? `${noms.length} crèches, de la plus proche à la plus éloignée · ${n} appelée${n>1?'s':''} · ${new Date().toLocaleDateString('fr-BE')}` : '';
+}
+
+function waitPatch(i, patch){
+  const nom = CRECHES[i].nom;
+  setCState(nom, patch);
+  syncWait(nom);
+}
+function waitStatut(i, v){ waitKeep.add(CRECHES[i].nom); waitPatch(i, {statut:v}); }
+function waitTel(i, v){ waitPatch(i, {tel:v}); }
+function waitNote(i, v){ waitPatch(i, {note:v}); }
+
+// Ajoute une ligne « [jj/mm/aaaa] Appel : » à la fin des commentaires et y place le curseur
+function waitAddCall(i, btn){
+  const t = btn.parentElement.querySelector('.w-note');
+  const d = new Date(), p = n=>String(n).padStart(2,'0');
+  const prefix = `[${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}] Appel : `;
+  const cur = t.value.trimEnd();
+  if(!cur.endsWith(prefix.trimEnd())) waitNote(i, (cur ? cur+'\n' : '')+prefix);
+  t.focus();
+  t.setSelectionRange(t.value.length, t.value.length);
+  t.scrollTop = t.scrollHeight;
+}
+
+document.getElementById('wait-body').addEventListener('focusout', ()=>{
+  if(waitStale) setTimeout(renderWait, 300);
+});
+
 // ── Init ──────────────────────────────────────────────────
 (async ()=>{
   const communes = [...new Set(CRECHES.map(c=>c.commune))].sort((a,b)=>a.localeCompare(b,'fr'));
@@ -1243,12 +1538,19 @@ function renderCompare(){
 
   document.getElementById('sort-select').addEventListener('change', renderList);
 
+  // Lien direct « …/#attente »
+  if(location.hash==='#attente'){
+    history.replaceState(null, '', location.pathname + location.search);
+    openWait();
+  }
+
   // Chargement depuis Supabase
   const loaded = await loadSuivi();
   if(loaded){
     refreshAll();
     subscribeRealtime();  // sync temps réel avec l'autre appareil
   }
+  renderWait();
 
   updateStatusSummary();
   renderList();
